@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="EyupFenist.Api/EyupFenist.Api.csproj" />
+  <Project Path="EyupFenist.Application/EyupFenist.Application.csproj" />
+  <Project Path="EyupFenist.Domain/EyupFenist.Domain.csproj" />
+  <Project Path="EyupFenist.Infrastructure/EyupFenist.Infrastructure.csproj" />
+  <Project Path="EyupFenist.Tests/EyupFenist.Tests.csproj" />
+</Solution>

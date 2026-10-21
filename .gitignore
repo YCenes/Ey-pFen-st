@@ -1,4 +1,7 @@
 node_modules/
+**/bin/
+**/obj/
+backend/EyupFenist.Api/keys/
 dist/
 .cache/
 .vite-cache/

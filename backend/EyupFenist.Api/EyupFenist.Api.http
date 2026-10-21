@@ -1,0 +1,6 @@
+@EyupFenist.Api_HostAddress = http://localhost:5067
+
+GET {{EyupFenist.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

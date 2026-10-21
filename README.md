@@ -1,41 +1,63 @@
-# Eyüp Yasin Bol | Fen Bilgisi Özel Ders
+# Eyüpfenist
 
-5-8. sınıflara yönelik fen bilgisi özel derslerini tanıtan tek sayfalık React/TypeScript ana sayfa.
+Eyüp Yasin Bol'un herkese açık fen bilimleri özel ders ana sayfası ve yalnızca öğretmene açık öğrenci takip paneli.
 
-## Yerel geliştirme
+## Mimari
 
-Node.js 20 veya üzeri gerekir.
-
-```bash
-npm install
-npm run dev
-```
-
-`npm run build` TypeScript denetimini yapar ve üretim dosyalarını `dist/` klasörüne çıkarır. `npm run preview` derlenen sayfayı yerel olarak açar.
+- `src/`: React ve TypeScript ön yüzü. `/` ana sayfa, `/ogretmen` giriş ve panel.
+- `backend/EyupFenist.Domain`: temel veri modelleri.
+- `backend/EyupFenist.Application`: kullanım senaryoları, doğrulama ve rapor hesapları.
+- `backend/EyupFenist.Infrastructure`: EF Core, PostgreSQL ve migration dosyaları.
+- `backend/EyupFenist.Api`: kimlik doğrulamalı API ve PDF rapor üretimi.
+- `compose.yaml`: web, API ve PostgreSQL'i birlikte çalıştırır.
 
 ## Docker ile çalıştırma
 
-```bash
-docker build -t eyupfenist .
-docker run --rm -p 10000:10000 eyupfenist
+1. `.env.example` dosyasını `.env` olarak kopyalayın. `POSTGRES_PASSWORD`, `TEACHER_USERNAME` ve en az 12 karakterlik `TEACHER_PASSWORD` değerlerini belirleyin. Gerçek değerleri repoya eklemeyin.
+2. `docker compose up --build -d` çalıştırın.
+3. Ana sayfayı `http://localhost:10000/`, öğretmen girişini doğrudan `http://localhost:10000/ogretmen` adresinde açın. Ana sayfada panele bağlantı bulunmaz.
+
+İlk çalıştırmada veritabanı migration'ları uygulanır ve tek öğretmen hesabı oluşturulur. Hesap oluşturulduktan sonra ortam değişkenindeki kullanıcı adı veya şifreyi değiştirmek kayıtlı hesabı değiştirmez. Panelde şifre sıfırlama akışı yoktur. PostgreSQL verisi ve oturum anahtarları Docker hacimlerinde saklanır. Yayına almadan önce HTTPS ve yedekleme düzeni kurulmalı, HTTPS kullanılırken `TEACHER_SECURE_COOKIES=true` yapılmalıdır. PDF üretiminde kullanılan QuestPDF Community lisansına uygunluk da doğrulanmalıdır.
+
+`VITE_WHATSAPP_NUMBER` isteğe bağlıdır. Türkiye ülke koduyla `905XXXXXXXXX` biçiminde verilir ve derlenen istemci kodunda herkese açık olur. Numara tanımlanmazsa ana sayfada yer tutucu görünür.
+
+## Yerel geliştirme
+
+Ön yüz için Node.js 20+ ve .NET 10 SDK gerekir. API PostgreSQL bağlantısı ister. Docker Compose ile veritabanını çalıştırabilir veya yerel bir PostgreSQL bağlantısı sağlayabilirsiniz. Geliştirme sırasında API `http://localhost:5080` adresinde açılmalıdır; Vite `/api` çağrılarını bu adrese yönlendirir.
+
+```powershell
+npm ci
+npm run dev
 ```
 
-Sayfa `http://localhost:10000` adresinde, sağlık kontrolü `http://localhost:10000/healthz` adresindedir. İmaj React uygulamasını derler ve Nginx ile sunar. Konteyner, `PORT` ortam değişkenini kullanır; varsayılan değer `10000`'dir.
+API için `ConnectionStrings__Postgres`, ilk kurulum için `Teacher__Username` ve `Teacher__Password` ortam değişkenlerini ayarlayın, ardından:
 
-## Render'da yayınlama
+```powershell
+dotnet run --project backend/EyupFenist.Api --urls http://localhost:5080
+```
 
-1. Depoyu GitHub'a gönderin ve Render'da **New > Web Service** seçerek depoyu bağlayın.
-2. **Language** olarak **Docker** seçin. Kök dizindeki `Dockerfile` kullanılır; ayrıca build/start komutu girilmez.
-3. **Environment** bölümünde `VITE_WHATSAPP_NUMBER` değerini Türkiye ülke koduyla, boşluksuz ve yalnızca rakam olarak tanımlayın (biçim: `905XXXXXXXXX`). Bu değer herkese açık istemci koduna gömülür; gizli bilgi koymayın.
-4. İsterseniz **Health Check Path** alanına `/healthz` yazın. Ortam değişkeni değiştiğinde **Save, rebuild, and deploy** seçin; Vite değeri derleme sırasında okur.
+Doğrulama:
 
-Bu imaj yalnızca ilk aşamadaki tanıtım sayfasını yayınlar. Planlanan .NET 10 API ve PostgreSQL henüz bu Docker kurulumunun parçası değildir.
+```powershell
+npm run build
+dotnet build backend/EyupFenist.slnx
+dotnet test backend/EyupFenist.slnx
+```
 
-## Yayına hazırlık
+Veritabanı şeması değiştiğinde migration ekleyin:
 
-- Öğretmenin gerçek fotoğrafını `public/eyup-yasin-bol.jpg` yoluna ekleyin. Dosya yoksa sayfada temsili çizim ve açıklama görünür.
-- `.env.example` dosyasını temel alarak `.env.local` oluşturun ve gerçek numarayı `VITE_WHATSAPP_NUMBER` değişkenine `90` ülke koduyla, yalnızca rakam olarak yazın. Numara tanımlanana kadar WhatsApp bağlantısı açılmaz.
-- İletişim bölümündeki düğme ve sağ alttaki sabit WhatsApp simgesi aynı numaraya yönlendirir. Numara henüz tanımlı değilse bağlantı açılmaz ve ziyaretçiye açıklama gösterilir.
-- Aylık gelişim raporu görseli temsili bir ön gösterimdir. Öğrenci yönetimi, gerçek analiz ve rapor üretimi bu aşamada bulunmaz.
+```powershell
+dotnet ef migrations add AciklayiciAd --project backend/EyupFenist.Infrastructure --startup-project backend/EyupFenist.Api --output-dir Migrations
+```
 
-Ürün ve tasarım kararları için `notes.md` dosyasına bakın.
+## İşleyiş
+
+Öğretmen 5-8. sınıflar için ünite ve konuları tanımlar. Testte yalnızca soru numarası, konu ve A-D cevap anahtarı tutulur. Test fiziksel olarak öğrenciye verilir; fotoğraf WhatsApp'ta kalır. Öğretmen cevapları girince sistem doğru, yanlış, boş ve konu bazlı gelişimi hesaplar. Aynı test birden çok öğrenciye veya tekrar atanabilir.
+
+Aylık rapor, testin İstanbul saatine göre atanma ayına göre hazırlanır. Henüz cevaplanmamış test “bekliyor” görünür; cevaplar sonra girildiğinde atandığı ayın raporu güncellenir. Öğretmen değerlendirme ve hedef metinlerini düzenler; PDF güncel verilerden üretilir ve üzerinde rapor tarihi yer alır.
+
+Ürün kararları için `notes.md` ve `notesogretmen.md` dosyalarına bakın.
+
+## Statik ana sayfa imajı
+
+Kök `Dockerfile` ile `docker build -t eyupfenist .` komutu ön yüz imajını tek başına üretir. Öğretmen panelinin API ve veritabanıyla çalışması için `docker compose` gerekir.
