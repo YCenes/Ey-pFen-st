@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 790" role="img" aria-label="Öğretmen fotoğrafı için yer tutucu çizim">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f5dc8b"/><stop offset="1" stop-color="#e7b950"/></linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#715518" opacity=".14"/></pattern>
+  </defs>
+  <rect width="680" height="790" fill="url(#bg)"/>
+  <rect width="680" height="790" fill="url(#dots)"/>
+  <circle cx="554" cy="145" r="91" fill="none" stroke="#fcf4db" stroke-width="3" opacity=".85"/>
+  <circle cx="84" cy="605" r="119" fill="none" stroke="#fcf4db" stroke-width="3" opacity=".85"/>
+  <path d="M107 788c19-149 89-241 230-241s213 92 237 241" fill="#273030"/>
+  <path d="M254 536c21 33 52 50 84 50 34 0 66-18 87-50v-64H254z" fill="#a77952"/>
+  <ellipse cx="340" cy="344" rx="130" ry="164" fill="#b9855b"/>
+  <path d="M211 336c-11-106 20-178 97-198 57-15 130 2 163 57 15 26 17 63 8 132-15-30-23-57-21-83-60 18-126 10-185-20-8 53-24 79-62 112z" fill="#272b29"/>
+  <path d="M239 342c-16-18-38-8-34 20 4 29 22 40 41 36M441 340c17-17 38-6 33 22-4 28-21 39-39 35" fill="#b9855b"/>
+  <path d="M280 379c16-6 31-6 45 0M357 379c16-6 31-6 45 0" fill="none" stroke="#473224" stroke-width="5" stroke-linecap="round"/>
+  <path d="M316 454c16 11 35 12 51 0" fill="none" stroke="#704332" stroke-width="5" stroke-linecap="round"/>
+  <path d="M246 553l94 95 92-95 38 25-130 140-134-140z" fill="#faf5e7"/>
+  <path d="M301 632l39 42 39-42-39-39z" fill="#e9bf50"/>
+</svg>
