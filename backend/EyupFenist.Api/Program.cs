@@ -46,6 +46,8 @@ builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(
 QuestPDF.Settings.License = LicenseType.Community;
 
 var app = builder.Build();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api") &&
@@ -91,6 +93,12 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 }).RequireAuthorization();
 
 app.MapTeacherEndpoints();
+app.MapFallback("/api/{**path}", context =>
+{
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+    return Task.CompletedTask;
+});
+app.MapFallbackToFile("index.html");
 
 using (var scope = app.Services.CreateScope())
 {

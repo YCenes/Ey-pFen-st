@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: eyupfenist
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://+:10000
+      - key: Teacher__SecureCookies
+        value: "true"
+      - key: DataProtection__KeyPath
+        value: /tmp/eyupfenist-keys
+      - key: ConnectionStrings__Postgres
+        sync: false
+      - key: Teacher__Username
+        sync: false
+      - key: Teacher__Password
+        sync: false

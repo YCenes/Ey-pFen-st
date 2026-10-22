@@ -61,3 +61,20 @@ Aylık rapor, testin İstanbul saatine göre atanma ayına göre hazırlanır. H
 ## Statik ana sayfa imajı
 
 Kök `Dockerfile` ile `docker build -t eyupfenist .` komutu ön yüz imajını tek başına üretir. Öğretmen panelinin API ve veritabanıyla çalışması için `docker compose` gerekir.
+
+## Render'da ücretsiz yayınlama
+
+Depodaki `render.yaml`, ana sayfayı ve öğretmen panelini tek Docker web servisi olarak yayınlar. Servis ücretsiz Render web planında çalışır; boşta 15 dakika kaldığında uykuya geçer ve sonraki istekte yaklaşık bir dakika içinde açılır.
+
+Öğrenci verileri için Render'ın ücretsiz PostgreSQL'ini kullanmayın: bu veritabanı 30 gün sonra sona erer. Kalıcı ücretsiz başlangıç için Neon'da ücretsiz bir PostgreSQL projesi oluşturun, bağlantı adresini Npgsql biçimine çevirip Render Blueprint kurulumunda `ConnectionStrings__Postgres` alanına girin. Örnek biçim:
+
+```text
+Host=HOST;Port=5432;Database=DATABASE;Username=USER;Password=PASSWORD;SSL Mode=Require;Trust Server Certificate=true
+```
+
+1. Depoyu GitHub'a gönderin ve Render hesabında **New > Blueprint** ile depoyu bağlayın.
+2. Render `render.yaml` dosyasındaki web servisini algılayıp `ConnectionStrings__Postgres`, `Teacher__Username` ve `Teacher__Password` değerlerini sorar. Neon bağlantısını ve panel için kullanıcı adı ile en az 12 karakterlik güçlü bir şifre girin.
+3. Deploy tamamlanınca ana sayfayı servis adresinde, öğretmen panelini aynı adresin `/ogretmen` yolunda açın. İlk açılışta migration'lar çalışır ve öğretmen hesabı oluşturulur.
+4. Gerçek WhatsApp numarası kullanılacaksa Render servisinin Environment ayarına `VITE_WHATSAPP_NUMBER` ekleyip deploy'u yeniden başlatın. Numara Vite derlemesine dahil edilir ve herkese açık olur.
+
+Neon ücretsiz planı kullanım kotası ve depolama sınırları içerir; kota dolarsa veritabanı erişimi geçici olarak durabilir. Render ücretsiz servisi yeniden başlatabilir ve yerel dosya sistemi kalıcı değildir; bu nedenle oturumlar yeniden giriş isteyebilir. Öğrenci verilerini düzenli dışa aktarın. [Render ücretsiz plan sınırları](https://render.com/docs/free) · [Neon planları](https://neon.com/docs/introduction/plans)
